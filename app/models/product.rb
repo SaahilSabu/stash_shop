@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Product < ApplicationRecord
+  paginates_per 10
+
   belongs_to :category
 
   has_many :order_items
@@ -15,7 +17,8 @@ class Product < ApplicationRecord
   end
 
   def self.search(query)
-    where("name ILIKE ?", "%#{query}%")
+    santitized_query = sanitize_sql_like(query)
+    where("name ILIKE ?", santitized_query)
   end
 
   def self.low_stock(threshold = 5)
